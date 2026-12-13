@@ -657,7 +657,7 @@ function slide1(g){const gr=g.createLinearGradient(0,0,1280,720);gr.addColorStop
  g.font='italic 30px '+TIMES;g.fillText('Виконав: Старостенко Денис, група МЕП-201',640,490);g.textAlign='left'}
 function slide2(g,bp){g.fillStyle='#fff';g.fillRect(0,0,1280,720);g.fillStyle='#1a4fbf';g.fillRect(0,0,1280,130);g.fillStyle='#ffd23f';g.fillRect(0,130,1280,8);
  g.textBaseline='middle';g.fillStyle='#fff';g.font='bold 62px '+TIMES;g.fillText('Що таке галактика?',60,68);
- bullets(g,['Галактика — це велике скупчення зір','Галактики бувають різної форми','Наша Галактика — Чумацький Шлях','Галактик дуже багато'],70,250,96,bp,'#1a4fbf');
+ bullets(g,['Галактика — це велике скупчення зір','Галактики бувають різної форми','Наша Галактика — Чумацький Шлях'],70,250,110,bp,'#1a4fbf');
  spiralArt(g,1030,400,150);pageNo(g,2)}
 function slide3(g,bp){g.fillStyle='#fff8e1';g.fillRect(0,0,1280,720);g.fillStyle='#b3261e';g.fillRect(0,0,1280,130);g.fillStyle='#ffd23f';g.fillRect(0,130,1280,8);
  g.textBaseline='middle';g.fillStyle='#fff';g.font='bold 62px '+TIMES;g.fillText('Активні ядра галактик',60,68);
@@ -687,10 +687,8 @@ function drawIntro(q){
  else if(q<.23){const tr=sm((q-.17)/.06);
   g.save();g.translate(-1280*tr,0);g.translate(640,360);g.rotate(-tr*.25);g.scale(1-tr*.3,1-tr*.3);g.translate(-640,-360);slide1(g);g.restore();
   g.save();g.translate(1280*(1-tr),0);slide2(g,[0,0,0,0]);g.restore()}
- else if(q<.42)slide2(g,bp2);
- else if(q<.48){const tr=sm((q-.42)/.06);slide2(g,[1,1,1,1]);const sw=1280/12;
-  for(let i=0;i<12;i++){const pr=clamp(tr*1.7-i*.06,0,1);if(pr<=0)continue;g.save();g.beginPath();g.rect(i*sw,0,sw*pr,720);g.clip();slide3(g,[0,0,0,0]);g.restore()}}
- else{slide3(g,bp3);
+ else if(q<.40)slide2(g,bp2);
+ else{slide2(g,[1,1,1,1]);
   const gl=0;
   drawCracks(g,sm((q-.70)/.08))}
  g.restore()}
@@ -809,7 +807,7 @@ function frame(now){
  const target=clamp(scrollY/maxScroll(),0,1);
  cur=REDUCED?target:cur+(target-cur)*(1-Math.exp(-dt*5));
  if(Math.abs(target-cur)<1e-5)cur=target;
- const q=Math.min(1,cur/INTRO),p=clamp((cur-INTRO)/(1-INTRO),0,1);
+ const qr=Math.min(1,cur/INTRO),q=qr<.40?qr:.62+(qr-.40)*(.38/.60),p=clamp((cur-INTRO)/(1-INTRO),0,1);
  const key=cur.toFixed(5);
  if(q<.6&&key===lastKey&&!dirty){requestAnimationFrame(frame);return}
  lastKey=key;dirty=false;
@@ -817,7 +815,7 @@ function frame(now){
  hint.style.opacity=cur<.006?1:0;
  requestAnimationFrame(frame);
 }
-renderAll(Math.min(1,cur/INTRO),clamp((cur-INTRO)/(1-INTRO),0,1),0);updateText(clamp((cur-INTRO)/(1-INTRO),0,1),Math.min(1,cur/INTRO));
+{const qr0=Math.min(1,cur/INTRO),q0=qr0<.40?qr0:.62+(qr0-.40)*(.38/.60),p0=clamp((cur-INTRO)/(1-INTRO),0,1);renderAll(q0,p0,0);updateText(p0,q0)}
 requestAnimationFrame(frame);
 })();
 </script>
