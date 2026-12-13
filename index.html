@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Світ Галактик</title>
+<meta name="claude:search" content="Космічна презентація, яку гортають колесом миші: камера летить крізь космічну павутину до галактики з активним ядром, далі в Чумацький Шлях, до Сонячної системи і Землі. Текст з'являється поступово. Зірки світяться, галактики обертаються разом із прокруткою. Шкільний проєкт з астрономії про активні ядра галактик і основи космології, українською мовою.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@300;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--ink:#e9ecff;--dim:#9aa3c7;--accent:#8fb4ff;--warm:#ffc58a;--line:rgba(160,180,255,.2);--glass:rgba(7,9,22,.58);
+--display:'Unbounded','Segoe UI',system-ui,sans-serif;--body:'Manrope','Segoe UI',system-ui,sans-serif}
+/* layout idea: fixed full-screen canvas flight, glass text cards bottom-left, thin progress rail on the right */
+html{color-scheme:dark;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 60% 50%,transparent 45%,rgba(2,3,10,.62) 100%)}
+#spacer{height:1850vh}
+.hud{position:fixed;left:clamp(16px,3vw,40px);top:clamp(14px,2.6vh,28px);font:500 12px/1.4 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);pointer-events:none}
+.hud b{color:var(--accent);font-weight:700;margin-right:.8em;font-variant-numeric:tabular-nums}
+.rail{position:fixed;right:clamp(12px,2vw,26px);top:14vh;bottom:14vh;width:2px;background:var(--line);pointer-events:none;border-radius:2px}
+.rail i{position:absolute;left:0;top:0;width:2px;height:0;background:linear-gradient(var(--accent),var(--warm));border-radius:2px;box-shadow:0 0 10px var(--accent)}
+.note{position:fixed;right:clamp(28px,4vw,56px);bottom:clamp(10px,2vh,22px);font:400 11px/1.4 var(--body);color:rgba(154,163,199,.7);pointer-events:none;text-align:right}
+.hint{position:fixed;left:50%;bottom:clamp(14px,3.5vh,34px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font:500 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);pointer-events:none;transition:opacity .6s}
+.mouse{width:22px;height:34px;border:1.5px solid var(--dim);border-radius:12px;position:relative}
+.mouse::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--accent);animation:wheel 1.6s ease-in-out infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+.panel{position:fixed;left:clamp(16px,5vw,72px);bottom:clamp(40px,10vh,110px);width:min(540px,calc(100vw - 32px));box-sizing:border-box;padding:22px 26px 20px;background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.js .panel{opacity:0;visibility:hidden}
+.js .hud,.js .rail,.js .note{opacity:0}
+.panel h2{font:500 clamp(18px,2.2vw,26px)/1.2 var(--display);margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+.panel .eyebrow{font:700 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--warm);margin:0 0 10px}
+.panel p,.panel li{font:400 15px/1.55 var(--body);color:var(--ink);margin:0}
+.panel ul,.panel ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.panel li{padding-left:18px;position:relative}
+.panel li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.panel.agn li::before{background:var(--warm);box-shadow:0 0 8px var(--warm)}
+.panel li b,.panel p b{color:var(--warm);font-weight:700}
+.panel ol{counter-reset:n}
+.panel ol li{counter-increment:n;padding-left:34px;font-size:16px}
+.panel ol li::before{content:counter(n,decimal-leading-zero);background:none;box-shadow:none;width:auto;height:auto;border-radius:0;top:.08em;font:700 12px/1.6 var(--body);color:var(--accent);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.first{width:min(640px,calc(100vw - 32px));background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding-left:0}
+.first::before{content:"";position:absolute;inset:-60px -80px -40px -100px;z-index:-1;background:radial-gradient(ellipse at 38% 55%,rgba(3,4,12,.86),rgba(3,4,12,.6) 55%,transparent 80%)}
+.first h1{font:300 clamp(38px,7.2vw,92px)/1 var(--display);letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance;text-shadow:0 2px 24px rgba(2,3,10,.9)}
+.first .sub{font:500 clamp(15px,1.6vw,19px)/1.5 var(--body);color:var(--ink);max-width:30em;margin:0 0 20px}
+.first .who{font:500 14px/1.5 var(--body);color:var(--dim)}
+.first .who b{color:var(--ink);font-weight:700}
+.last{width:min(620px,calc(100vw - 32px));max-height:78vh;overflow:hidden}
+.last .cols{display:flex;flex-direction:column;gap:16px}
+.last h3{font:700 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--warm);margin:0 0 8px}
+.last .src{font-size:13px;color:var(--dim);line-height:1.5}
+.last .src li{font-size:13px;color:var(--dim);padding-left:14px}
+.last .src li::before{width:4px;height:4px;top:.7em}
+.last .who{font:500 13px var(--body);color:var(--dim);margin-top:2px}
+@media (max-width:900px){
+ .panel{left:16px;right:16px;width:auto;bottom:16px;padding:16px 18px 14px;max-height:50vh;overflow:hidden}
+ .panel p,.panel li{font-size:13.5px;line-height:1.45}
+ .panel ul,.panel ol{gap:7px}.panel h2{margin-bottom:10px}
+ .first{bottom:12vh}.last{max-height:64vh}
+ .last .src li{font-size:12px}
+ .note{display:none}.rail{display:none}
+}
+</style>
+
+<canvas id="c" aria-label="Анімація польоту крізь Всесвіт"></canvas>
+<div class="vig"></div>
+<div class="hud" aria-hidden="true"><b id="hudn">01 / 08</b><span id="hudt">Вступ</span></div>
+<div class="rail" aria-hidden="true"><i id="rail"></i></div>
+<div class="note" aria-hidden="true">Відстані й розміри на анімації умовні</div>
+<div class="hint" id="hint" aria-hidden="true"><div class="mouse"></div><span>Крути колесо вниз</span></div>
+
+<main id="spacer"></main>
+
+<section class="panel first" data-a="0" data-b="0.075">
+ <p class="eyebrow">Проєкт · Астрономія · Урок 15</p>
+ <h1>Світ Галактик</h1>
+ <p class="sub">Активні ядра галактик. Спостережні основи космології.</p>
+ <p class="who">Автор: <b>Старостенко Денис</b>, група МЕП-201</p>
+</section>
+
+<section class="panel" data-a="0.085" data-b="0.16">
+ <h2>Зміст</h2>
+ <ol>
+  <li class="ln">Світ галактик і космічна павутина</li>
+  <li class="ln">Активні ядра галактик</li>
+  <li class="ln">Спостережні основи космології</li>
+  <li class="ln">Наша Галактика та Сонячна система</li>
+  <li class="ln">Висновок і джерела інформації</li>
+ </ol>
+</section>
+
+<section class="panel" data-a="0.165" data-b="0.285">
+ <p class="eyebrow">01 · Теорія</p>
+ <h2>Світ галактик</h2>
+ <ul>
+  <li class="ln">Галактика — зв'язана силою тяжіння система зір, газу, пилу й темної матерії.</li>
+  <li class="ln">У спостережуваному Всесвіті щонайменше сотні мільярдів галактик.</li>
+  <li class="ln">За класифікацією Хаббла (1926) вони бувають спіральними, еліптичними та неправильними.</li>
+  <li class="ln">Галактики збираються в групи й скупчення. Разом вони утворюють «космічну павутину»: нитки, стіни та величезні порожнечі між ними.</li>
+ </ul>
+</section>
+
+<section class="panel agn" data-a="0.295" data-b="0.395">
+ <p class="eyebrow">02 · Теорія</p>
+ <h2>Активне ядро галактики</h2>
+ <ul>
+  <li class="ln">У центрі більшості великих галактик живе наддосяжна чорна діра масою від 10⁶ до 10¹⁰ мас Сонця.</li>
+  <li class="ln">Коли на неї падає речовина, утворюється акреційний диск. Він розігрівається до сотень тисяч і мільйонів кельвінів та яскраво світить.</li>
+  <li class="ln">Таке ядро може випромінювати більше, ніж усі зорі своєї галактики разом.</li>
+  <li class="ln">Іноді з полюсів диска б'ють вузькі джети. Вони тягнуться на тисячі й навіть мільйони світлових років.</li>
+ </ul>
+</section>
+
+<section class="panel agn" data-a="0.405" data-b="0.49">
+ <p class="eyebrow">03 · Теорія</p>
+ <h2>Які бувають активні ядра</h2>
+ <ul>
+  <li class="ln"><b>Квазари</b> — найпотужніші й найдальші. Перший, 3C 273, розпізнали у 1963 році.</li>
+  <li class="ln"><b>Сейфертівські галактики</b> — спіральні галактики з дуже яскравим ядром (К. Сейферт, 1943).</li>
+  <li class="ln"><b>Радіогалактики</b> — мають гігантські радіодолі на кінцях джетів.</li>
+  <li class="ln"><b>Блазари</b> — джет спрямований майже на спостерігача.</li>
+  <li class="ln">За уніфікованою моделлю це одне явище, яке ми бачимо під різними кутами.</li>
+ </ul>
+</section>
+
+<section class="panel" data-a="0.50" data-b="0.585">
+ <p class="eyebrow">04 · Теорія</p>
+ <h2>Розбігання галактик</h2>
+ <ul>
+  <li class="ln">Лінії в спектрах далеких галактик зсунуті в червоний бік. Це червоне зміщення: галактики віддаляються від нас.</li>
+  <li class="ln"><b>Закон Хаббла (1929):</b> v = H₀ · d. Що далі галактика, то швидше вона віддаляється.</li>
+  <li class="ln">Стала Хаббла H₀ ≈ 70 км/с на мегапарсек.</li>
+  <li class="ln">Висновок: простір розширюється, а Всесвіт мав початок.</li>
+ </ul>
+</section>
+
+<section class="panel" data-a="0.595" data-b="0.67">
+ <p class="eyebrow">05 · Теорія</p>
+ <h2>Реліктове випромінювання і склад Всесвіту</h2>
+ <ul>
+  <li class="ln"><b>Реліктове випромінювання</b> відкрили Пензіас і Вілсон у 1965 році. Його температура ≈ 2,725 K. Це «відлуння» раннього Всесвіту.</li>
+  <li class="ln">Вік Всесвіту ≈ 13,8 млрд років.</li>
+  <li class="ln">Склад: ≈ 5 % звичайної речовини, ≈ 27 % темної матерії, ≈ 68 % темної енергії.</li>
+ </ul>
+</section>
+
+<section class="panel" data-a="0.68" data-b="0.79">
+ <p class="eyebrow">06 · Теорія</p>
+ <h2>Наша Галактика — Чумацький Шлях</h2>
+ <ul>
+  <li class="ln">Спіральна галактика з перемичкою. Діаметр диска ≈ 100 000 світлових років, зір від 100 до 400 мільярдів.</li>
+  <li class="ln">У центрі — чорна діра Стрілець A* масою ≈ 4 млн мас Сонця.</li>
+  <li class="ln">Сонце лежить у рукаві Оріона, ≈ 26 000 світлових років від центру. Один оберт навколо нього займає ≈ 230 млн років.</li>
+  <li class="ln">Найближча велика сусідка — галактика Андромеди, ≈ 2,5 млн світлових років.</li>
+ </ul>
+</section>
+
+<section class="panel" data-a="0.865" data-b="0.935">
+ <p class="eyebrow">07 · Теорія</p>
+ <h2>Земля — центр нашого Всесвіту</h2>
+ <ul>
+  <li class="ln">Ми не центр Всесвіту, але кожен спостерігач бачить навколо себе сферу — спостережуваний Всесвіт.</li>
+  <li class="ln">Його радіус ≈ 46,5 млрд світлових років. Світло з-за цієї межі ще не встигло до нас дійти.</li>
+  <li class="ln">Усі спостереження космології ми ведемо з однієї точки — з Землі.</li>
+ </ul>
+</section>
+
+<section class="panel last" data-a="0.945" data-b="1">
+ <div class="cols">
+  <div>
+   <h3 class="ln">Висновок</h3>
+   <p class="ln">Галактики — основні «цеглини» Всесвіту, а їхні активні ядра показують, на що здатні наддосяжні чорні діри. Червоне зміщення, закон Хаббла й реліктове випромінювання стали основою сучасної космології. Наша Галактика — одна з сотень мільярдів, а спостерігаємо ми все це з єдиної точки — Землі.</p>
+  </div>
+  <div class="src">
+   <h3 class="ln">Джерела інформації</h3>
+   <ul class="ln">
+    <li>NASA Science — science.nasa.gov</li>
+    <li>ESA — esa.int</li>
+    <li>Encyclopaedia Britannica — britannica.com</li>
+    <li>Вікіпедія — uk.wikipedia.org (статті про активні ядра галактик, закон Габбла, Чумацький Шлях)</li>
+    <li>Planck Collaboration, Planck 2018 results (космологічні параметри)</li>
+   </ul>
+  </div>
+  <p class="who ln">Автор: Старостенко Денис, група МЕП-201</p>
+ </div>
+</section>
+
+<script>
+document.documentElement.classList.add('js');
+(()=>{
+'use strict';
+const TAU=Math.PI*2, NEAR=1.2;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W=0,H=0,DPR=1,F=800,CX=0,CY=0;
+
+/* ---------- helpers ---------- */
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l]};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(20261214);
+const gauss=()=>{let u=0;while(!u)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*R())};
+function frameOf(n){n=norm(n);const a=Math.abs(n[1])<.9?[0,1,0]:[1,0,0];const e1=norm(cross(a,n));const e2=cross(n,e1);return{n,e1,e2}}
+
+/* ---------- sprites ---------- */
+const PAL=[[155,176,255],[202,215,255],[248,247,255],[255,244,232],[255,221,180],[255,190,130],[255,150,110],[255,120,200],[120,200,255],[255,210,120]];
+function mk(size){const s=document.createElement('canvas');s.width=s.height=size;return s}
+function glow(c,size){const s=mk(size),g=s.getContext('2d'),h=size/2;const gr=g.createRadialGradient(h,h,0,h,h,h);
+ gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.1,`rgba(${c[0]},${c[1]},${c[2]},.95)`);gr.addColorStop(.35,`rgba(${c[0]},${c[1]},${c[2]},.28)`);gr.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);
+ g.fillStyle=gr;g.fillRect(0,0,size,size);return s}
+function soft(c,a,size){const s=mk(size),g=s.getContext('2d'),h=size/2;const gr=g.createRadialGradient(h,h,0,h,h,h);
+ gr.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${a})`);gr.addColorStop(.45,`rgba(${c[0]},${c[1]},${c[2]},${a*.32})`);gr.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);
+ g.fillStyle=gr;g.fillRect(0,0,size,size);return s}
+const SPR=PAL.map(c=>glow(c,64));
+const HALO_BLUE=soft([150,175,255],.7,256), HALO_WARM=soft([255,205,150],.8,256), HALO_PINK=soft([255,150,210],.7,256), HALO_WHITE=soft([255,250,240],1,256);
+function spiralSprite(core,arm,seed){
+ const size=192,s=mk(size),g=s.getContext('2d'),h=size/2,rr=rng(seed);g.globalCompositeOperation='lighter';
+ let gr=g.createRadialGradient(h,h,0,h,h,h);
+ gr.addColorStop(0,`rgba(${core},.95)`);gr.addColorStop(.1,`rgba(${core},.55)`);gr.addColorStop(.45,`rgba(${arm},.10)`);gr.addColorStop(1,`rgba(${arm},0)`);
+ g.fillStyle=gr;g.fillRect(0,0,size,size);
+ const arms=2;
+ for(let k=0;k<arms;k++)for(let i=0;i<650;i++){
+  const t=Math.pow(rr(),.8);const r=t*h*.93;
+  const a=k*Math.PI+3.3*Math.log(1+t*9)+(rr()+rr()+rr()-1.5)*.34*(1.1-t*.5);
+  g.fillStyle=`rgba(${arm},${.18+rr()*.4})`;g.beginPath();g.arc(h+Math.cos(a)*r,h+Math.sin(a)*r,.5+rr()*1.2,0,TAU);g.fill();
+ }
+ for(let i=0;i<180;i++){const r=Math.pow(rr(),2)*h*.3,a=rr()*TAU;g.fillStyle=`rgba(${core},${.2+rr()*.4})`;g.beginPath();g.arc(h+Math.cos(a)*r,h+Math.sin(a)*r,.6+rr(),0,TAU);g.fill()}
+ return s}
+const SPIRALS=[spiralSprite('255,235,200','170,195,255',11),spiralSprite('255,225,180','255,215,170',12),spiralSprite('255,240,225','200,205,255',13),spiralSprite('255,200,170','255,160,215',14)];
+const ELLIP=(()=>{const s=mk(128),g=s.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,238,205,.95)');gr.addColorStop(.25,'rgba(255,214,160,.42)');gr.addColorStop(.6,'rgba(255,190,130,.1)');gr.addColorStop(1,'rgba(255,190,130,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return s})();
+const STREAK=(()=>{const s=document.createElement('canvas');s.width=512;s.height=32;const g=s.getContext('2d');g.translate(256,16);g.scale(1,1/16);const gr=g.createRadialGradient(0,0,0,0,0,256);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.15,'rgba(190,215,255,.55)');gr.addColorStop(1,'rgba(150,190,255,0)');g.fillStyle=gr;g.fillRect(-256,-256,512,512);return s})();
+
+/* ---------- galaxies ---------- */
+const MW=Object.assign({C:[-900,-200,-5200],R:300},frameOf([.12,.96,.25]));
+const G1=Object.assign({C:[500,60,-1800],R:240},frameOf([.34,.88,.24]));
+function makeGalaxy(o){
+ const n=o.n,N=o.n+o.nb;
+ const r=new Float32Array(N),a0=new Float32Array(N),y=new Float32Array(N),om=new Float32Array(N),ci=new Uint8Array(N),sz=new Float32Array(N),br=new Float32Array(N);
+ const h=o.R*o.scale;
+ for(let i=0;i<n;i++){
+  let rr=-h*Math.log(1-R()*(1-Math.exp(-o.R/h)));rr=Math.max(rr,o.R*.04);
+  const inter=R()<o.inter,k=(R()*o.arms)|0;
+  let a=k*TAU/o.arms+o.wind*Math.log(1+rr/(.1*o.R));
+  a+=inter?R()*TAU:gauss()*o.spread*(.55+.9*rr/o.R);
+  r[i]=rr;a0[i]=a;y[i]=gauss()*o.thick*(.4+1.6*Math.exp(-rr/(.25*o.R)));
+  const q=R();
+  ci[i]=inter?(q<.5?3:4):(q<.04?7:q<.5?(R()<.6?0:1):(q<.8?2:3));
+  if(o.warm&&!inter&&R()<o.warm)ci[i]=3+((R()*3)|0);
+  sz[i]=.8+R()*1.3+(R()<.012?2.2:0);br[i]=.2+R()*R()*.8;
+ }
+ for(let i=n;i<N;i++){
+  const bx=gauss()*o.R*.17*o.bar,bz=gauss()*o.R*.17,c=Math.cos(o.barAng),s=Math.sin(o.barAng);
+  const x=bx*c-bz*s,z=bx*s+bz*c;
+  r[i]=Math.hypot(x,z);a0[i]=Math.atan2(z,x);y[i]=gauss()*o.R*.08;
+  ci[i]=3+((R()*3)|0);sz[i]=.8+R()*1.2;br[i]=.25+R()*.75;
+ }
+ for(let i=0;i<N;i++)om[i]=1/(1+r[i]/(.4*o.R));
+ return{N,r,a0,y,om,ci,sz,br};
+}
+Object.assign(MW,makeGalaxy({R:300,n:13000,nb:3400,arms:4,wind:3.2,spread:.2,thick:3.4,scale:.33,inter:.24,bar:1.9,barAng:.5,warm:.12}));
+Object.assign(G1,makeGalaxy({R:240,n:6500,nb:1800,arms:2,wind:3.6,spread:.16,thick:3,scale:.3,inter:.2,bar:1.2,barAng:1.1,warm:.25}));
+
+/* Sun inside the Milky Way (position after the rotation freezes) */
+const TH_MW_END=2.5, SUN_R=165, SUN_A=.9;
+const sunAng=SUN_A+TH_MW_END/(1+SUN_R/(.4*MW.R));
+const sunLocal=add(mul(MW.e1,SUN_R*Math.cos(sunAng)),mul(MW.e2,SUN_R*Math.sin(sunAng)));
+const SUN=add(MW.C,sunLocal);
+const SUN_OUT=norm(sunLocal);
+/* stars near the Sun */
+const LS=(()=>{const n=2400,p=new Float32Array(n*3),ci=new Uint8Array(n),sz=new Float32Array(n),br=new Float32Array(n);
+ for(let i=0;i<n;i++){const x=gauss()*62,z=gauss()*62,yy=gauss()*14;
+  const w=add(add(mul(MW.e1,x),mul(MW.e2,z)),mul(MW.n,yy));p[i*3]=SUN[0]+w[0];p[i*3+1]=SUN[1]+w[1];p[i*3+2]=SUN[2]+w[2];
+  const q=R();ci[i]=q<.3?0:q<.5?1:q<.7?2:q<.85?3:q<.95?4:5;sz[i]=.7+R()*1.7+(R()<.02?2.5:0);br[i]=.25+R()*R()*.75}
+ return{n,p,ci,sz,br}})();
+
+/* ---------- jets, accretion disk (G1) ---------- */
+const JET=(()=>{const n=1500,s0=new Float32Array(n*2),lx=new Float32Array(n*2),lz=new Float32Array(n*2),b=new Float32Array(n*2);
+ for(let i=0;i<n*2;i++){s0[i]=R();lx[i]=gauss();lz[i]=gauss();b[i]=.35+R()*.65}
+ return{n:n*2,s0,lx,lz,b}})();
+const DISK=(()=>{const n=900,r=new Float32Array(n),a=new Float32Array(n),y=new Float32Array(n),ci=new Uint8Array(n);
+ for(let i=0;i<n;i++){r[i]=6+Math.pow(R(),1.5)*30;a[i]=R()*TAU;y[i]=gauss()*.8;ci[i]=R()<.5?5:R()<.5?9:2}
+ return{n,r,a,y,ci}})();
+
+/* ---------- cosmic web ---------- */
+const WEB=(()=>{
+ const nodes=[];for(let i=0;i<78;i++)nodes.push([ (R()-.5)*5200,(R()-.5)*2200,-6800+R()*8500]);
+ const pts=[];
+ const push=(x,y,z,big)=>{
+  if(Math.hypot(x-G1.C[0],y-G1.C[1],z-G1.C[2])<300)return;
+  if(Math.hypot(x-MW.C[0],y-MW.C[1],z-MW.C[2])<520)return;
+  pts.push([x,y,z,big])};
+ for(const nd of nodes)for(let k=0;k<7;k++)push(nd[0]+gauss()*58,nd[1]+gauss()*42,nd[2]+gauss()*58,1);
+ for(let i=0;i<nodes.length;i++){
+  const d=nodes.map((m,j)=>[j,Math.hypot(m[0]-nodes[i][0],m[1]-nodes[i][1],m[2]-nodes[i][2])]).sort((a,b)=>a[1]-b[1]);
+  for(let k=1;k<=2;k++){const m=nodes[d[k][0]],len=d[k][1];const cnt=Math.floor(len/11);
+   for(let q=0;q<cnt;q++){const t=R();push(lerp(nodes[i][0],m[0],t)+gauss()*26,lerp(nodes[i][1],m[1],t)+gauss()*20,lerp(nodes[i][2],m[2],t)+gauss()*26,0)}}
+ }
+ const n=pts.length,P=new Float32Array(n*3),S=new Float32Array(n),T=new Uint8Array(n),B=new Float32Array(n),NV=new Float32Array(n*3),SP=new Float32Array(n),SR=new Float32Array(n),C=new Uint8Array(n);
+ for(let i=0;i<n;i++){
+  P[i*3]=pts[i][0];P[i*3+1]=pts[i][1];P[i*3+2]=pts[i][2];
+  const q=R();T[i]=pts[i][3]&&q<.5?4:q<.12?4:(q<.78?((R()*4)|0):5);
+  S[i]=T[i]===5?5+R()*7:16+R()*30+(T[i]===4?6:0);B[i]=.4+R()*.5;
+  const nv=norm([gauss(),gauss(),gauss()]);NV[i*3]=nv[0];NV[i*3+1]=nv[1];NV[i*3+2]=nv[2];
+  SP[i]=R()*TAU;SR[i]=(R()<.5?-1:1)*(.6+R()*1.4);C[i]=(R()*5)|0;
+ }
+ return{n,P,S,T,B,NV,SP,SR,C};
+})();
+
+/* ---------- sky ---------- */
+const SKY=(()=>{const n=1500,d=new Float32Array(n*3),ci=new Uint8Array(n),sz=new Float32Array(n),br=new Float32Array(n),ph=new Float32Array(n);
+ const bandN=norm([.25,.9,.35]),f=frameOf(bandN);
+ for(let i=0;i<n;i++){let v;
+  if(i<650){const a=R()*TAU,h=gauss()*.16;v=norm(add(add(mul(f.e1,Math.cos(a)),mul(f.e2,Math.sin(a))),mul(bandN,h)))}
+  else v=norm([gauss(),gauss(),gauss()]);
+  d[i*3]=v[0];d[i*3+1]=v[1];d[i*3+2]=v[2];
+  const q=R();ci[i]=q<.25?0:q<.45?1:q<.7?2:q<.85?3:4;sz[i]=1+R()*2.2+(R()<.02?3:0);br[i]=.25+R()*R()*.75;ph[i]=R()*TAU}
+ return{n,d,ci,sz,br,ph}})();
+const NEB=[{d:norm([.6,.1,-.8]),s:.8,a:.07,h:HALO_PINK},{d:norm([-.7,.3,-.6]),s:1.0,a:.06,h:HALO_BLUE},{d:norm([.1,-.5,-.85]),s:.9,a:.05,h:HALO_BLUE},{d:norm([-.2,.6,.75]),s:.85,a:.04,h:HALO_PINK},{d:norm([.8,.2,.5]),s:.7,a:.04,h:HALO_BLUE}];
+
+/* ---------- camera path ---------- */
+function orb(G,rad,az,el){const c=Math.cos(el);return add(G.C,add(mul(add(mul(G.e1,Math.cos(az)),mul(G.e2,Math.sin(az))),rad*c),mul(G.n,rad*Math.sin(el))))}
+const K=[
+ {p:0,   pos:[0,260,1500],      tgt:[250,40,-1600],  roll:0},
+ {p:.06, pos:[-150,320,1000],   tgt:[320,40,-1700],  roll:.05},
+ {p:.12, pos:[-400,200,300],    tgt:[400,60,-1750],  roll:.1},
+ {p:.20, pos:[-300,60,-700],    tgt:G1.C,            roll:.06},
+ {p:.28, pos:orb(G1,1100,-1,.25),tgt:G1.C,           roll:0},
+ {p:.34, pos:orb(G1,520,-.2,.55),tgt:add(G1.C,mul(G1.n,30)),roll:-.05},
+ {p:.40, pos:orb(G1,260,.6,.25), tgt:add(G1.C,mul(G1.n,110)),roll:.04},
+ {p:.46, pos:orb(G1,420,1.5,.6), tgt:add(G1.C,mul(G1.n,60)),roll:.1},
+ {p:.52, pos:orb(G1,900,2.3,.35),tgt:G1.C,           roll:.05},
+ {p:.58, pos:[100,120,-3300],   tgt:MW.C,            roll:0},
+ {p:.66, pos:orb(MW,1300,.4,.75),tgt:MW.C,           roll:-.06},
+ {p:.72, pos:orb(MW,650,1.2,.45),tgt:MW.C,           roll:.04},
+ {p:.78, pos:add(add(SUN,mul(MW.n,90)),mul(SUN_OUT,140)),tgt:SUN,roll:0},
+ {p:.84, pos:add(add(SUN,mul(MW.n,5)),mul(SUN_OUT,8)),tgt:add(SUN,mul(norm(sub(MW.C,SUN)),100)),roll:.03},
+ {p:.90, pos:add(add(SUN,mul(MW.n,5)),mul(SUN_OUT,8)),tgt:add(SUN,mul(norm(sub(MW.C,SUN)),100)),roll:.03},
+ {p:1,   pos:add(add(SUN,mul(MW.n,5)),mul(SUN_OUT,8)),tgt:add(SUN,mul(norm(sub(MW.C,SUN)),100)),roll:.03}
+];
+function cr(p0,p1,p2,p3,t){const t2=t*t,t3=t2*t;return .5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3)}
+function mkCam(pos,tgt,roll){
+ const f=norm(sub(tgt,pos));let r=norm(cross(f,[0,1,0]));let u=cross(r,f);
+ const c=Math.cos(roll),s=Math.sin(roll);const r2=add(mul(r,c),mul(u,s)),u2=add(mul(u,c),mul(r,-s));
+ return{p:pos,f,r:r2,u:u2};
+}
+function camGalaxy(p){
+ let i=0;while(i<K.length-2&&p>=K[i+1].p)i++;
+ const a=K[Math.max(0,i-1)],b=K[i],c=K[Math.min(K.length-1,i+1)],d=K[Math.min(K.length-1,i+2)];
+ const t=clamp((p-b.p)/(c.p-b.p),0,1);
+ const pos=[0,1,2].map(k=>cr(a.pos[k],b.pos[k],c.pos[k],d.pos[k],t));
+ const tgt=[0,1,2].map(k=>cr(a.tgt[k],b.tgt[k],c.tgt[k],d.tgt[k],t));
+ return mkCam(pos,tgt,cr(a.roll,b.roll,c.roll,d.roll,t));
+}
+
+/* ---------- solar system ---------- */
+const PL=[
+ {n:'Меркурій',a:42, r:1.2,c:[205,195,185],per:.24,ph:.4},
+ {n:'Венера',  a:66, r:2.0,c:[255,225,175],per:.62,ph:2.6},
+ {n:'Земля',   a:92, r:4.0,c:[110,170,255],per:1,  ph:2.0},
+ {n:'Марс',    a:122,r:1.7,c:[255,140,100],per:1.88,ph:4.4},
+ {n:'Юпітер',  a:200,r:6,  c:[255,212,165],per:11.9,ph:1.0},
+ {n:'Сатурн',  a:275,r:5,  c:[255,228,176],per:29, ph:5.2},
+ {n:'Уран',    a:340,r:3.4,c:[170,235,240],per:84, ph:3.3},
+ {n:'Нептун',  a:395,r:3.3,c:[120,150,255],per:165,ph:.1}];
+const PLS=PL.map(q=>glow(q.c,64));
+const SOL_T0=.84, SOL_K=7;
+const plAng=(i,p)=>PL[i].ph+SOL_K*(p-SOL_T0)/PL[i].per;
+const plPos=(i,p)=>{const a=plAng(i,p);return[PL[i].a*Math.cos(a),0,PL[i].a*Math.sin(a)]};
+function camSolar(p){
+ const w=sm((p-.855)/.115);const E=plPos(2,p);const dE=norm([E[0],0,E[2]]);
+ const perp=[-dE[2],0,dE[0]];const chase=[E[0]-dE[0]*11+perp[0]*15,E[1]+4,E[2]-dE[2]*11+perp[2]*15];const far=[0,620,980];const arc=Math.sin(w*Math.PI)*170;
+ const pos=add(add(mul(far,1-w),mul(chase,w)),mul(perp,arc));
+ const tgt=mul(E,w);
+ return mkCam(pos,tgt,.12*w);
+}
+
+/* ---------- drawing primitives ---------- */
+function proj3(v,cam){return[dot(v,cam.r),dot(v,cam.u),dot(v,cam.f)]}
+function ell(img,sx,sy,rad,nr,nu,nf,spin,alpha){
+ const sq=Math.max(.14,Math.abs(nf)),phi=Math.atan2(-nu,nr)+Math.PI/2;
+ const cp=Math.cos(phi),sp=Math.sin(phi),cs=Math.cos(spin),ss=Math.sin(spin),k=rad/(img.width/2)*DPR;
+ ctx.globalAlpha=alpha;
+ ctx.setTransform((cp*cs-sp*sq*ss)*k,(sp*cs+cp*sq*ss)*k,(-cp*ss-sp*sq*cs)*k,(-sp*ss+cp*sq*cs)*k,sx*DPR,sy*DPR);
+ ctx.drawImage(img,-img.width/2,-img.height/2);
+}
+const base=()=>ctx.setTransform(DPR,0,0,DPR,0,0);
+function dotSprite(ci,sx,sy,px,al){ctx.globalAlpha=al;ctx.drawImage(SPR[ci],sx-px,sy-px,px*2,px*2)}
+
+function drawSky(cam,a,t,band){
+ if(a<.01)return;
+ for(const nb of NEB){const zc=dot(nb.d,cam.f);if(zc<.1)continue;
+  const sx=CX+dot(nb.d,cam.r)/zc*F,sy=CY-dot(nb.d,cam.u)/zc*F,px=nb.s*H*.95;
+  ctx.globalAlpha=nb.a*a;ctx.drawImage(nb.h,sx-px,sy-px,px*2,px*2)}
+ const d=SKY.d;
+ for(let i=0;i<SKY.n;i++){
+  const x=d[i*3],y=d[i*3+1],z=d[i*3+2];const zc=x*cam.f[0]+y*cam.f[1]+z*cam.f[2];if(zc<.12)continue;
+  const sx=CX+(x*cam.r[0]+y*cam.r[1]+z*cam.r[2])/zc*F;if(sx<-10||sx>W+10)continue;
+  const sy=CY-(x*cam.u[0]+y*cam.u[1]+z*cam.u[2])/zc*F;if(sy<-10||sy>H+10)continue;
+  const tw=.75+.25*Math.sin(t*1.3+SKY.ph[i]);const px=SKY.sz[i]*1.6*(F/900)*(i<650?1:1.1);
+  if(!band&&i<650)continue;
+  dotSprite(SKY.ci[i],sx,sy,px,SKY.br[i]*tw*a);
+ }
+}
+function drawGalaxy(G,theta,cam,aMul,haloImg,haloA){
+ const D0=proj3(sub(G.C,cam.p),cam),E1=proj3(G.e1,cam),E2=proj3(G.e2,cam),NN=proj3(G.n,cam);
+ const dist=D0[2];
+ if(dist>NEAR){ // soft halo
+  const sx=CX+D0[0]/dist*F,sy=CY-D0[1]/dist*F,rad=G.R*.95*F/dist;
+  const fade=clamp(dist/(1.6*G.R),0,1);
+  if(rad>2&&sx>-rad*2&&sx<W+rad*2&&sy>-rad*2&&sy<H+rad*2)ell(haloImg,sx,sy,Math.min(rad*1.25,2200),NN[0],NN[1],NN[2],0,haloA*aMul*fade);
+  base();
+ }
+ const N=G.N,Rr=G.r,A=G.a0,Y=G.y,OM=G.om,CI=G.ci,SZ=G.sz,BR=G.br;
+ for(let i=0;i<N;i++){
+  const a=A[i]+theta*OM[i],lx=Rr[i]*Math.cos(a),lz=Rr[i]*Math.sin(a),ly=Y[i];
+  const zc=D0[2]+E1[2]*lx+E2[2]*lz+NN[2]*ly;if(zc<NEAR)continue;
+  const sx=CX+(D0[0]+E1[0]*lx+E2[0]*lz+NN[0]*ly)/zc*F;if(sx<-30||sx>W+30)continue;
+  const sy=CY-(D0[1]+E1[1]*lx+E2[1]*lz+NN[1]*ly)/zc*F;if(sy<-30||sy>H+30)continue;
+  let px=SZ[i]*F/zc*1.8;px=px<1.7?1.7:(px>22?22:px);
+  ctx.globalAlpha=BR[i]*aMul*(px>8?8/px:1)*.85;
+  ctx.drawImage(SPR[CI[i]],sx-px,sy-px,px*2,px*2);
+ }
+}
+function drawAGN(cam,aMul,t,p){
+ const G=G1;const D0=proj3(sub(G.C,cam.p),cam),E1=proj3(G.e1,cam),E2=proj3(G.e2,cam),NN=proj3(G.n,cam);
+ const flow=t*.045+p*.6;
+ // jets
+ for(let i=0;i<JET.n;i++){
+  const sign=i<JET.n/2?1:-1;const s=(JET.s0[i]+flow)%1;
+  const along=sign*(16+s*680),sp=.5+s*15;const lx=JET.lx[i]*sp,lz=JET.lz[i]*sp;
+  const zc=D0[2]+E1[2]*lx+E2[2]*lz+NN[2]*along;if(zc<NEAR)continue;
+  const sx=CX+(D0[0]+E1[0]*lx+E2[0]*lz+NN[0]*along)/zc*F;if(sx<-30||sx>W+30)continue;
+  const sy=CY-(D0[1]+E1[1]*lx+E2[1]*lz+NN[1]*along)/zc*F;if(sy<-30||sy>H+30)continue;
+  let px=(1.2+s*2.2)*F/zc*1.6;px=px<1.6?1.6:(px>18?18:px);
+  const bright=Math.pow(1-s,1.25)*JET.b[i];
+  ctx.globalAlpha=bright*aMul*.9*(px>7?7/px:1);
+  ctx.drawImage(SPR[s<.5?8:0],sx-px,sy-px,px*2,px*2);
+ }
+ // accretion disk
+ for(let i=0;i<DISK.n;i++){
+  const a=DISK.a[i]+t*2.4/(DISK.r[i]*.12+1)+p*3,lx=DISK.r[i]*Math.cos(a),lz=DISK.r[i]*Math.sin(a),ly=DISK.y[i];
+  const zc=D0[2]+E1[2]*lx+E2[2]*lz+NN[2]*ly;if(zc<NEAR)continue;
+  const sx=CX+(D0[0]+E1[0]*lx+E2[0]*lz+NN[0]*ly)/zc*F;if(sx<-30||sx>W+30)continue;
+  const sy=CY-(D0[1]+E1[1]*lx+E2[1]*lz+NN[1]*ly)/zc*F;if(sy<-30||sy>H+30)continue;
+  let px=1.5*F/zc*1.8;px=px<1.8?1.8:(px>16?16:px);
+  ctx.globalAlpha=.8*aMul*(px>7?7/px:1);ctx.drawImage(SPR[DISK.ci[i]],sx-px,sy-px,px*2,px*2);
+ }
+ // core glow + streak
+ const dist=D0[2];if(dist<8)return;
+ const sx=CX+D0[0]/dist*F,sy=CY-D0[1]/dist*F;
+ const pulse=.85+.15*Math.sin(t*2.3);
+ let r1=Math.min(44*F/dist,70);if(r1<3)r1=3;
+ ctx.globalAlpha=Math.min(.75,.4+r1/90)*pulse*aMul;ctx.drawImage(HALO_WHITE,sx-r1*2,sy-r1*2,r1*4,r1*4);
+ ctx.globalAlpha=.32*aMul;ctx.drawImage(HALO_WARM,sx-r1*4.5,sy-r1*4.5,r1*9,r1*9);
+ const ang=Math.atan2(-NN[1],NN[0]),len=Math.min(r1*12+60,W*.9);
+ ctx.save();ctx.translate(sx,sy);ctx.rotate(ang);ctx.globalAlpha=.55*pulse*aMul;ctx.drawImage(STREAK,-len/2,-len/32,len,len/16);ctx.restore();
+}
+function drawWeb(cam,aMul,p,t){
+ const P=WEB.P,f=cam.f,r=cam.r,u=cam.u,cp=cam.p;
+ for(let i=0;i<WEB.n;i++){
+  const dx=P[i*3]-cp[0],dy=P[i*3+1]-cp[1],dz=P[i*3+2]-cp[2];
+  const zc=dx*f[0]+dy*f[1]+dz*f[2];if(zc<30||zc>9500)continue;
+  const rad=WEB.S[i]*F/zc;
+  const sx=CX+(dx*r[0]+dy*r[1]+dz*r[2])/zc*F;if(sx<-rad*1.5-10||sx>W+rad*1.5+10)continue;
+  const sy=CY-(dx*u[0]+dy*u[1]+dz*u[2])/zc*F;if(sy<-rad*1.5-10||sy>H+rad*1.5+10)continue;
+  const haze=zc>5200?clamp(1-(zc-5200)/6000,.3,1):1;
+  if(rad<2.3){const px=Math.max(2.6,rad*2.3);dotSprite(WEB.C[i],sx,sy,px,.62*aMul*WEB.B[i]*haze);continue}
+  const nx=WEB.NV[i*3],ny=WEB.NV[i*3+1],nz=WEB.NV[i*3+2];
+  const nr=nx*r[0]+ny*r[1]+nz*r[2],nu=nx*u[0]+ny*u[1]+nz*u[2],nf=nx*f[0]+ny*f[1]+nz*f[2];
+  const al=aMul*WEB.B[i]*haze*(rad>240?240/rad:1)*.95;
+  const ty=WEB.T[i];
+  if(ty===5){ctx.globalAlpha=al*.9;ctx.drawImage(SPR[WEB.C[i]],sx-rad,sy-rad,rad*2,rad*2);continue}
+  const spin=WEB.SP[i]+(p*5+t*.02)*WEB.SR[i];
+  ell(ty===4?ELLIP:SPIRALS[ty],sx,sy,rad,nr,nu,nf,spin,al);
+ }
+ base();
+}
+function drawLocalStars(cam,aMul){
+ const f=cam.f,r=cam.r,u=cam.u,cp=cam.p,P=LS.p;
+ for(let i=0;i<LS.n;i++){
+  const dx=P[i*3]-cp[0],dy=P[i*3+1]-cp[1],dz=P[i*3+2]-cp[2];
+  const zc=dx*f[0]+dy*f[1]+dz*f[2];if(zc<NEAR)continue;
+  const sx=CX+(dx*r[0]+dy*r[1]+dz*r[2])/zc*F;if(sx<-30||sx>W+30)continue;
+  const sy=CY-(dx*u[0]+dy*u[1]+dz*u[2])/zc*F;if(sy<-30||sy>H+30)continue;
+  let px=LS.sz[i]*F/zc*1.8;px=px<1.8?1.8:(px>26?26:px);
+  ctx.globalAlpha=LS.br[i]*aMul*(px>9?9/px:1);ctx.drawImage(SPR[LS.ci[i]],sx-px,sy-px,px*2,px*2);
+ }
+}
+
+/* solar scene */
+const CONT=[[10,50,.34],[20,5,.38],[-60,10,.3],[-95,45,.38],[100,45,.46],[135,-25,.28],[-60,-22,.3],[25,-30,.18],[75,10,.22],[-130,60,.2]];
+function toScreen(v,cam){const d=sub(v,cam.p),zc=dot(d,cam.f);if(zc<NEAR)return null;return[CX+dot(d,cam.r)/zc*F,CY-dot(d,cam.u)/zc*F,zc]}
+/* procedural Earth: continents, ocean glint, clouds, city lights and a soft atmosphere */
+const PERM=new Uint8Array(512);(()=>{const p=[];for(let i=0;i<256;i++)p.push(i);const rr=rng(5);for(let i=255;i>0;i--){const j=(rr()*(i+1))|0;const tmp=p[i];p[i]=p[j];p[j]=tmp}for(let i=0;i<512;i++)PERM[i]=p[i&255]})();
+const lat3=(x,y,z)=>PERM[(PERM[(PERM[x&255]+y)&255]+z)&255]/255;
+function noise3(x,y,z){const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z);let xf=x-xi,yf=y-yi,zf=z-zi;
+ xf=xf*xf*(3-2*xf);yf=yf*yf*(3-2*yf);zf=zf*zf*(3-2*zf);
+ const a=lat3(xi,yi,zi),b=lat3(xi+1,yi,zi),c=lat3(xi,yi+1,zi),d=lat3(xi+1,yi+1,zi),e=lat3(xi,yi,zi+1),f=lat3(xi+1,yi,zi+1),g=lat3(xi,yi+1,zi+1),h=lat3(xi+1,yi+1,zi+1);
+ const x1=a+(b-a)*xf,x2=c+(d-c)*xf,x3=e+(f-e)*xf,x4=g+(h-g)*xf;const y1=x1+(x2-x1)*yf,y2=x3+(x4-x3)*yf;return y1+(y2-y1)*zf}
+function fbm3(x,y,z,o){let a=.5,f=1,sum=0,nn=0;for(let i=0;i<o;i++){sum+=a*noise3(x*f,y*f,z*f);nn+=a;a*=.5;f*=2.07}return sum/nn}
+const ET={w:512,h:256,col:new Uint8Array(512*256*3),cld:new Uint8Array(512*256),lit:new Uint8Array(512*256),oc:new Uint8Array(512*256),row:0,ready:false};
+function buildEarth(rows){const w=ET.w,h=ET.h,end=Math.min(h,ET.row+rows),thr=.535;
+ for(let j=ET.row;j<end;j++){const lat=Math.PI/2-(j+.5)/h*Math.PI,cl=Math.cos(lat),sy=Math.sin(lat),al=Math.abs(sy);
+  for(let i=0;i<w;i++){const lon=(i+.5)/w*TAU-Math.PI,x=cl*Math.cos(lon),z=cl*Math.sin(lon),idx=j*w+i;
+   const e=fbm3(x*1.35+11,sy*1.35+3,z*1.35+7,6);let r,g,b;
+   if(e>thr){const el=e-thr,moist=fbm3(x*2.2+5,sy*2.2,z*2.2+9,4);
+    const dry=moist<.46||(al>.22&&al<.5&&moist<.54);
+    if(el<.014){r=196;g=180;b=134}else if(el>.13){r=118;g=104;b=92}else if(dry){r=178;g=150;b=98}else{r=52+60*(1-moist);g=112+20*moist;b=50}
+    if(al>.8||(al>.68&&moist>.52)){r=236;g=241;b=246}
+    const v=.88+.24*noise3(x*18,sy*18,z*18);r*=v;g*=v;b*=v;ET.oc[idx]=0;
+    ET.lit[idx]=(al<.75&&noise3(x*70+3,sy*70,z*70)>.78&&fbm3(x*5+2,sy*5,z*5,3)>.5)?255:0;
+   }else{const d=Math.min(1,(thr-e)/.17);r=lerp(46,5,d);g=lerp(128,30,d);b=lerp(178,80,d);ET.oc[idx]=1;ET.lit[idx]=0;
+    if(al>.9){r=226;g=236;b=246;ET.oc[idx]=0}}
+   ET.col[idx*3]=Math.min(255,r);ET.col[idx*3+1]=Math.min(255,g);ET.col[idx*3+2]=Math.min(255,b);
+   ET.cld[idx]=clamp((fbm3(x*2.6+31,sy*2.6,z*2.6+17,5)-.52)/.2,0,1)*235;
+  }}
+ ET.row=end;if(end>=h)ET.ready=true}
+function earthTick(){if(ET.ready)return;buildEarth(6);setTimeout(earthTick,12)}
+setTimeout(earthTick,1500);
+const SPH={};
+function makeSphere(S){const n=S*S,nx=new Float32Array(n),ny=new Float32Array(n),nz=new Float32Array(n),row=new Uint16Array(n),rowf=new Float32Array(n),l0=new Float32Array(n),rim=new Float32Array(n),ea=new Uint8Array(n);
+ const tilt=.41,ct=Math.cos(tilt),st=Math.sin(tilt);
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const X=(i+.5)/S*2-1,Y=1-(j+.5)/S*2,r2=X*X+Y*Y,k=j*S+i;if(r2>=1)continue;
+  const Z=Math.sqrt(1-r2);nx[k]=X;ny[k]=Y;nz[k]=Z;const y2=Y*ct+Z*st,z2=-Y*st+Z*ct;
+  rowf[k]=clamp((Math.PI/2-Math.asin(clamp(y2,-1,1)))/Math.PI*ET.h-.5,0,ET.h-1.001);row[k]=Math.round(rowf[k]);
+  l0[k]=(Math.atan2(X,z2)+Math.PI)/TAU;rim[k]=Math.pow(1-Z,2.6);ea[k]=r2>.97?Math.round(clamp((1-r2)/.03,0,1)*255):255}
+ const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),img=g.createImageData(S,S);
+ return{S,nx,ny,nz,row,rowf,l0,rim,ea,c,g,img,d32:new Uint32Array(img.data.buffer)}}
+function drawEarth(ex,ey,Rpx,cam,ew,p,t,aMul){
+ const Ld=norm(mul(ew,-1)),Lx=dot(Ld,cam.r),Ly=dot(Ld,cam.u),Lz=-dot(Ld,cam.f);
+ ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1;
+ let gr=ctx.createRadialGradient(ex,ey,Rpx*.97,ex,ey,Rpx*1.26);
+ gr.addColorStop(0,'rgba(110,170,255,'+(.5*aMul)+')');gr.addColorStop(.3,'rgba(70,130,255,'+(.16*aMul)+')');gr.addColorStop(1,'rgba(40,90,255,0)');
+ ctx.fillStyle=gr;ctx.fillRect(ex-Rpx*1.3,ey-Rpx*1.3,Rpx*2.6,Rpx*2.6);
+ ctx.globalCompositeOperation='source-over';
+ if(!ET.ready){gr=ctx.createRadialGradient(ex+Lx*Rpx*.35,ey-Ly*Rpx*.35,Rpx*.1,ex,ey,Rpx);gr.addColorStop(0,'#6fb2ee');gr.addColorStop(.6,'#1f5db0');gr.addColorStop(1,'#04122e');
+  ctx.globalAlpha=aMul;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(ex,ey,Rpx,0,TAU);ctx.fill();return}
+ const S=Rpx<70?128:300;const sp=SPH[S]||(SPH[S]=makeSphere(S));
+ const hx=Lx,hy=Ly,hz=Lz+1,hl=Math.hypot(hx,hy,hz)||1,Hx=hx/hl,Hy=hy/hl,Hz=hz/hl;
+ const ru=p*55+t*.03,rc=ru*1.12+.07,w=ET.w,col=ET.col,cld=ET.cld,lit=ET.lit,oc=ET.oc,d32=sp.d32,n=S*S;
+ for(let k=0;k<n;k++){
+  const ea=sp.ea[k];if(!ea){d32[k]=0;continue}
+  const X=sp.nx[k],Y=sp.ny[k],Z=sp.nz[k],ndl=X*Lx+Y*Ly+Z*Lz;
+  let sm1=(ndl+.08)/.3;sm1=sm1<0?0:sm1>1?1:sm1;const lt=sm1*sm1*(3-2*sm1),dif=ndl>0?ndl:0;
+  let u=sp.l0[k]+ru;u-=Math.floor(u);const rw=sp.row[k]*w,ti=rw+((u*w)|0);
+  let u2=sp.l0[k]+rc;u2-=Math.floor(u2);const tc=rw+((u2*w)|0);
+  const shade=.035+lt*dif*1.05;
+  const fx=u*w-.5,x0=Math.floor(fx),tx=fx-x0,rf=sp.rowf[k],y0=Math.floor(rf),ty=rf-y0,xa=((x0%w)+w)%w,xb=(xa+1)%w,i00=(y0*w+xa)*3,i10=(y0*w+xb)*3,i01=((y0+1)*w+xa)*3,i11=((y0+1)*w+xb)*3;
+  const w00=(1-tx)*(1-ty),w10=tx*(1-ty),w01=(1-tx)*ty,w11=tx*ty;
+  let r=(col[i00]*w00+col[i10]*w10+col[i01]*w01+col[i11]*w11)*shade,g=(col[i00+1]*w00+col[i10+1]*w10+col[i01+1]*w01+col[i11+1]*w11)*shade,b=(col[i00+2]*w00+col[i10+2]*w10+col[i01+2]*w01+col[i11+2]*w11)*shade;
+  if(oc[ti]){const nh=X*Hx+Y*Hy+Z*Hz;if(nh>.93){let q=(nh-.93)/.07;q=q*q*q*q*.75*lt;r+=255*q;g+=250*q;b+=235*q}}
+  const cc=(cld[tc]*.5+cld[ti]*.0+cld[Math.min(cld.length-1,tc+1)]*.25+cld[Math.max(0,tc-1)]*.25)/255;
+  if(cc>0){const cs=(.05+.95*lt*dif)*255;r=r*(1-cc)+cs*cc;g=g*(1-cc)+cs*cc;b=b*(1-cc)+cs*cc}
+  if(lit[ti]){const nl=(1-lt)*(1-cc*.85)*.9;r+=255*nl;g+=190*nl;b+=100*nl}
+  const lm=ndl>-.2?Math.min(1,(ndl+.2)/.7):0,at=sp.rim[k]*(.18+.82*lm)*2;
+  r+=70*at;g+=130*at;b+=255*at;
+  d32[k]=(ea<<24)|((b>255?255:b)<<16)|((g>255?255:g)<<8)|(r>255?255:r);
+ }
+ sp.g.putImageData(sp.img,0,0);
+ ctx.globalAlpha=aMul;ctx.imageSmoothingEnabled=true;ctx.drawImage(sp.c,ex-Rpx,ey-Rpx,Rpx*2,Rpx*2);
+}
+function drawSolar(cam,aMul,p,t){
+ const w=sm((p-.855)/.115);
+ // orbits
+ ctx.lineWidth=1;ctx.strokeStyle='rgba(140,165,230,'+(.24*aMul*(1-w*.85))+')';
+ for(let i=0;i<PL.length;i++){ctx.beginPath();let pen=false;
+  for(let s=0;s<=96;s++){const a=s/96*TAU;const q=toScreen([PL[i].a*Math.cos(a),0,PL[i].a*Math.sin(a)],cam);
+   if(!q){pen=false;continue}if(!pen){ctx.moveTo(q[0],q[1]);pen=true}else ctx.lineTo(q[0],q[1])}
+  ctx.stroke()}
+ const items=[];const sun=toScreen([0,0,0],cam);
+ if(sun)items.push({z:sun[2],k:'sun',q:sun});
+ for(let i=0;i<PL.length;i++){const q=toScreen(plPos(i,p),cam);if(q)items.push({z:q[2],k:'pl',i,q})}
+ items.sort((a,b)=>b.z-a.z);
+ const earthWorld=plPos(2,p);
+ for(const it of items){
+  const [sx,sy,zc]=it.q;
+  if(it.k==='sun'){
+   const rr=Math.max(14,11*F/zc);const pulse=.92+.08*Math.sin(t*1.7);
+   ctx.globalAlpha=.9*aMul*pulse;ctx.drawImage(HALO_WARM,sx-rr*5,sy-rr*5,rr*10,rr*10);
+   ctx.globalAlpha=aMul;ctx.drawImage(HALO_WHITE,sx-rr*1.8,sy-rr*1.8,rr*3.6,rr*3.6);
+   ctx.globalAlpha=.6*aMul;ctx.drawImage(SPR[9],sx-rr*3,sy-rr*3,rr*6,rr*6);
+   const len=Math.min(rr*9,W);ctx.globalAlpha=.4*aMul;ctx.drawImage(STREAK,sx-len/2,sy-len/32,len,len/16);
+   if(w<.9){ctx.globalAlpha=.7*aMul*(1-w);ctx.font='500 12px Manrope,sans-serif';ctx.fillStyle='#ffe2b0';ctx.fillText('Сонце',sx+rr*1.2+4,sy+4)}
+  }else{
+   const pl=PL[it.i];
+   if(it.i===2){
+    const Rpx=Math.max(3,pl.r*F/zc);
+    if(Rpx<9){ctx.globalAlpha=aMul;ctx.drawImage(SPR[8],sx-Rpx*3,sy-Rpx*3,Rpx*6,Rpx*6);ctx.globalAlpha=aMul;ctx.drawImage(SPR[2],sx-Rpx*1.2,sy-Rpx*1.2,Rpx*2.4,Rpx*2.4)}
+    else{drawEarth(sx,sy,Rpx,cam,earthWorld,p,t,aMul);
+     // moon
+     const ma=t*.4+p*30,mp=[earthWorld[0]+Math.cos(ma)*9,earthWorld[1]+Math.sin(ma)*1.2,earthWorld[2]+Math.sin(ma)*9],mq=toScreen(mp,cam);
+     if(mq){const mr=Math.max(2,.85*F/mq[2]);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.9*aMul;ctx.drawImage(SPR[1],mq[0]-mr*1.8,mq[1]-mr*1.8,mr*3.6,mr*3.6)}}
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=.9*aMul*sm((w-.25)/.25);ctx.font='700 12px Manrope,sans-serif';ctx.fillStyle='#bfe0ff';ctx.textAlign='center';
+    ctx.fillText('Земля — ми тут',sx,sy+Rpx*1.45+16);ctx.textAlign='left';
+   }else{
+    const rr=Math.max(2.6,pl.r*F/zc*1.4);
+    ctx.globalAlpha=.55*aMul;ctx.drawImage(PLS[it.i],sx-rr*2.4,sy-rr*2.4,rr*4.8,rr*4.8);
+    ctx.globalAlpha=aMul;ctx.drawImage(SPR[2],sx-rr*.9,sy-rr*.9,rr*1.8,rr*1.8);
+    if(w<.7){ctx.globalAlpha=.5*aMul*(1-w);ctx.font='500 11px Manrope,sans-serif';ctx.fillStyle='#c9d2ff';ctx.fillText(pl.n,sx+rr*1.6+3,sy+4)}
+   }
+  }
+ }
+ // observable-universe rings around the Earth
+ const ra=sm((p-.885)/.05);
+ if(ra>.01){
+  const eq=toScreen(earthWorld,cam);
+  if(eq){
+   ctx.lineWidth=1.2;
+   for(let k=0;k<3;k++){const ph=((t*.12+k/3)%1);const rad=(70+ph*Math.min(W,H)*.62);
+    ctx.globalAlpha=ra*aMul*(1-ph)*.55;ctx.strokeStyle='rgba(150,190,255,1)';ctx.beginPath();ctx.arc(eq[0],eq[1],rad,0,TAU);ctx.stroke()}
+   ctx.globalAlpha=ra*aMul*.8;ctx.font='500 11px Manrope,sans-serif';ctx.fillStyle='#b9ccff';
+   ctx.textAlign='center';ctx.fillText('межа спостережуваного Всесвіту · ≈ 46,5 млрд св. років',eq[0],Math.min(H-24,eq[1]+Math.min(W,H)*.36));ctx.textAlign='left';
+  }
+ }
+}
+
+/* ---------- intro: a deliberately dull slide deck that breaks ---------- */
+const TIMES='"Times New Roman","Liberation Serif",Tinos,serif';
+const SB=document.createElement('canvas'),sg=SB.getContext('2d');
+const SL={x:0,y:0,s:1};
+function layoutSlides(){SB.width=cv.width;SB.height=cv.height;const sw=Math.min(W,H*16/9);SL.s=sw/1280;SL.x=(W-sw)/2;SL.y=(H-sw*9/16)/2}
+function star5(g,x,y,r,c){g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fill()}
+function planetArt(g,x,y,r){g.save();g.translate(x,y);g.rotate(-.35);g.fillStyle='#f0a030';g.beginPath();g.arc(0,0,r,0,TAU);g.fill();
+ g.fillStyle='#d07818';g.beginPath();g.arc(-r*.3,-r*.2,r*.28,0,TAU);g.fill();
+ g.strokeStyle='#ffe08a';g.lineWidth=r*.14;g.beginPath();g.ellipse(0,0,r*1.7,r*.42,0,0,TAU);g.stroke();g.restore()}
+function spiralArt(g,x,y,r){g.fillStyle='#10163a';g.fillRect(x-r*1.3,y-r,r*2.6,r*2);g.strokeStyle='#cfd8ff';g.lineWidth=3;
+ for(let k=0;k<2;k++){g.beginPath();for(let i=0;i<80;i++){const t=i/80,a=k*Math.PI+t*7,rr=t*r*.95,px=x+Math.cos(a)*rr*1.2,py=y+Math.sin(a)*rr*.75;i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}
+ g.fillStyle='#fff3b0';g.beginPath();g.arc(x,y,r*.14,0,TAU);g.fill();g.fillStyle='#666';g.font='italic 18px '+TIMES;g.textAlign='center';g.fillText('Рис. 1',x,y+r+28);g.textAlign='left'}
+function holeArt(g,x,y,r){g.fillStyle='#e8dcc0';g.fillRect(x-r*1.3,y-r,r*2.6,r*2);g.fillStyle='#000';g.beginPath();g.arc(x,y,r*.62,0,TAU);g.fill();
+ g.strokeStyle='#ff9a2e';g.lineWidth=6;g.beginPath();g.arc(x,y,r*.7,0,TAU);g.stroke();
+ g.fillStyle='#666';g.font='italic 18px '+TIMES;g.textAlign='center';g.fillText('Рис. 2 (чорна діра)',x,y+r+28);g.textAlign='left'}
+function pageNo(g,n){g.fillStyle='#888';g.font='20px Arial,sans-serif';g.textBaseline='middle';g.fillText(String(n),1230,690)}
+function bullets(g,list,x,y,lh,bp,col){g.font='40px '+TIMES;g.textBaseline='middle';
+ list.forEach((str,i)=>{const p=bp[i];if(p<=0)return;const ox=-1000*(1-p);g.globalAlpha=p;g.fillStyle=col;g.fillRect(x+ox,y+i*lh-9,18,18);g.fillStyle='#111';g.fillText(str,x+36+ox,y+i*lh,820)});g.globalAlpha=1}
+function slide1(g){const gr=g.createLinearGradient(0,0,1280,720);gr.addColorStop(0,'#14338f');gr.addColorStop(.6,'#2f6fd0');gr.addColorStop(1,'#8cc4f2');g.fillStyle=gr;g.fillRect(0,0,1280,720);
+ g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(0,640);g.bezierCurveTo(400,560,800,700,1280,590);g.lineTo(1280,720);g.lineTo(0,720);g.fill();
+ planetArt(g,1040,520,90);star5(g,1130,140,36,'#ffe45c');star5(g,180,560,24,'#ffe45c');star5(g,980,210,18,'#fff');
+ g.textAlign='center';g.textBaseline='middle';g.font='900 132px Impact,"Arial Black",sans-serif';g.lineJoin='round';g.lineWidth=10;g.strokeStyle='#14206a';
+ g.shadowColor='rgba(0,0,0,.5)';g.shadowOffsetX=6;g.shadowOffsetY=8;
+ const tg=g.createLinearGradient(0,230,0,370);tg.addColorStop(0,'#fff176');tg.addColorStop(1,'#ff9800');
+ g.strokeText('ГАЛАКТИКИ',640,300);g.shadowColor='transparent';g.shadowOffsetX=0;g.shadowOffsetY=0;g.fillStyle=tg;g.fillText('ГАЛАКТИКИ',640,300);
+ g.fillStyle='#fff';g.font='40px '+TIMES;g.fillText('Презентація з астрономії',640,420);
+ g.font='italic 30px '+TIMES;g.fillText('Виконав: Старостенко Денис, група МЕП-201',640,490);g.textAlign='left'}
+function slide2(g,bp){g.fillStyle='#fff';g.fillRect(0,0,1280,720);g.fillStyle='#1a4fbf';g.fillRect(0,0,1280,130);g.fillStyle='#ffd23f';g.fillRect(0,130,1280,8);
+ g.textBaseline='middle';g.fillStyle='#fff';g.font='bold 62px '+TIMES;g.fillText('Що таке галактика?',60,68);
+ bullets(g,['Галактика — це велике скупчення зір','Галактики бувають різної форми','Наша Галактика — Чумацький Шлях','Галактик дуже багато'],70,250,96,bp,'#1a4fbf');
+ spiralArt(g,1030,400,150);pageNo(g,2)}
+function slide3(g,bp){g.fillStyle='#fff8e1';g.fillRect(0,0,1280,720);g.fillStyle='#b3261e';g.fillRect(0,0,1280,130);g.fillStyle='#ffd23f';g.fillRect(0,130,1280,8);
+ g.textBaseline='middle';g.fillStyle='#fff';g.font='bold 62px '+TIMES;g.fillText('Активні ядра галактик',60,68);
+ bullets(g,['Активне ядро — це активний центр галактики','У центрі є чорна діра','Вона дуже чорна й дуже велика','Дякую за увагу!'],70,250,96,bp,'#b3261e');
+ holeArt(g,1030,400,150);pageNo(g,3)}
+const CRACKS=(()=>{const rr=rng(77),out=[],n=11;
+ for(let k=0;k<n;k++){let a=k/n*TAU+rr()*.5,x=640,y=360;const pts=[[x,y]],steps=14+((rr()*8)|0);
+  for(let i=0;i<steps;i++){a+=(rr()-.5)*.7;const l=34+rr()*40;x+=Math.cos(a)*l;y+=Math.sin(a)*l;pts.push([x,y]);
+   if(i>2&&rr()<.3){let b=a+(rr()<.5?-1:1)*(.6+rr()*.6),bx=x,by=y;const bp=[[bx,by]],bs=3+((rr()*4)|0);
+    for(let j=0;j<bs;j++){b+=(rr()-.5)*.6;const bl=24+rr()*30;bx+=Math.cos(b)*bl;by+=Math.sin(b)*bl;bp.push([bx,by])}out.push({pts:bp,delay:i/steps*.7+.1})}}
+  out.push({pts,delay:0})}
+ return out})();
+function drawCracks(g,c){if(c<=0)return;g.lineCap='round';g.lineJoin='round';
+ for(let pass=0;pass<2;pass++){g.strokeStyle=pass?'rgba(255,255,255,.95)':'rgba(130,175,255,.55)';g.lineWidth=pass?2.2:8;g.beginPath();
+  for(const cr of CRACKS){const fr=clamp((c-cr.delay*.45)/(1-cr.delay*.45),0,1)*(cr.pts.length-1);if(fr<=0)continue;
+   const n=Math.floor(fr);g.moveTo(cr.pts[0][0],cr.pts[0][1]);for(let i=1;i<=n;i++)g.lineTo(cr.pts[i][0],cr.pts[i][1]);
+   if(n<cr.pts.length-1){const f=fr-n,a=cr.pts[n],b=cr.pts[n+1];g.lineTo(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)}}
+  g.stroke()}}
+function overlay(g,gl,ms){if(gl<=0)return;g.fillStyle='rgba(0,0,0,'+(.62*gl)+')';g.fillRect(0,0,1280,720);
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font='700 66px Manrope,"Segoe UI",system-ui,sans-serif';
+ const ys=[250,360,470];ms.forEach((m,i)=>{const n=Math.floor(m.t.length*m.p);if(n<=0)return;g.fillText(m.t.slice(0,n)+(m.p<1?'▍':''),640,ys[i],1100)});g.textAlign='left'}
+function drawIntro(q){
+ const k=DPR*SL.s,g=sg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,SB.width,SB.height);
+ g.setTransform(k,0,0,k,SL.x*DPR,SL.y*DPR);g.save();g.beginPath();g.rect(0,0,1280,720);g.clip();
+ const bp2=[0,1,2,3].map(i=>sm((q-(.235+i*.045))/.04)),bp3=[0,1,2,3].map(i=>sm((q-(.495+i*.03))/.03));
+ if(q<.17)slide1(g);
+ else if(q<.23){const tr=sm((q-.17)/.06);
+  g.save();g.translate(-1280*tr,0);g.translate(640,360);g.rotate(-tr*.25);g.scale(1-tr*.3,1-tr*.3);g.translate(-640,-360);slide1(g);g.restore();
+  g.save();g.translate(1280*(1-tr),0);slide2(g,[0,0,0,0]);g.restore()}
+ else if(q<.42)slide2(g,bp2);
+ else if(q<.48){const tr=sm((q-.42)/.06);slide2(g,[1,1,1,1]);const sw=1280/12;
+  for(let i=0;i<12;i++){const pr=clamp(tr*1.7-i*.06,0,1);if(pr<=0)continue;g.save();g.beginPath();g.rect(i*sw,0,sw*pr,720);g.clip();slide3(g,[0,0,0,0]);g.restore()}}
+ else{slide3(g,bp3);
+  const gl=0;
+  drawCracks(g,sm((q-.70)/.08))}
+ g.restore()}
+const SHARDS=(()=>{const rr=rng(91),nx=9,ny=5,V=[];
+ for(let j=0;j<=ny;j++){V.push([]);for(let i=0;i<=nx;i++){let x=i/nx*1280,y=j/ny*720;if(i>0&&i<nx)x+=(rr()-.5)*1280/nx*.7;if(j>0&&j<ny)y+=(rr()-.5)*720/ny*.7;V[j].push([x,y])}}
+ const out=[];
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=V[j][i],b=V[j][i+1],c=V[j+1][i+1],d=V[j+1][i];
+  const tris=rr()<.5?[[a,b,c],[a,c,d]]:[[a,b,d],[b,c,d]];
+  for(const tr of tris){const cx=(tr[0][0]+tr[1][0]+tr[2][0])/3,cy=(tr[0][1]+tr[1][1]+tr[2][1])/3,dx=cx-640,dy=cy-360,dl=Math.hypot(dx,dy)||1;
+   out.push({tr,cx,cy,dx:dx/dl,dy:dy/dl,d:dl/735,rot:(rr()-.5)*3.2,vz:.8+rr()*1.4,sp:600+rr()*700})}}
+ return out})();
+function compositeIntro(q,t){
+ base();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ if(q<.78){
+  const gl=.5*sm((q-.68)/.1);
+  if(gl<.02){ctx.drawImage(SB,0,0,W,H);return}
+  const seed=Math.floor(t*14),hs=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
+  const n=16,sx=(hs(seed,99)-.5)*gl*10,sy=(hs(seed,98)-.5)*gl*6;
+  for(let i=0;i<n;i++){const y0=H*i/n,hh=H/n,big=hs(seed,i)>.65;const ox=(hs(seed,i+40)-.5)*gl*(big?90:8)+sx;
+   ctx.drawImage(SB,0,i*SB.height/n,SB.width,SB.height/n,ox,y0+sy,W,hh+1)}
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22*gl;ctx.drawImage(SB,-9*gl,0,W,H);ctx.drawImage(SB,9*gl,2,W,H);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.16*gl;ctx.fillStyle='#000';for(let y=0;y<H;y+=4)ctx.fillRect(0,y,W,1.5);
+  ctx.globalAlpha=1;return}
+ const sh=clamp((q-.78)/.17,0,1);if(sh>=1)return;
+ for(const s of SHARDS){
+  const tt=clamp((sh-s.d*.4)/.6,0,1),e=tt*tt,al=1-sm((tt-.5)/.5);if(al<=.01)continue;
+  const px=SL.x+s.cx*SL.s,py=SL.y+s.cy*SL.s,sc=1+e*s.vz*1.4;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const pts=s.tr.map(v=>[SL.x+v[0]*SL.s,SL.y+v[1]*SL.s]);
+  for(const v of pts){x0=Math.min(x0,v[0]);y0=Math.min(y0,v[1]);x1=Math.max(x1,v[0]);y1=Math.max(y1,v[1])}
+  x0=Math.floor(x0-2);y0=Math.floor(y0-2);x1=Math.ceil(x1+2);y1=Math.ceil(y1+2);
+  ctx.save();ctx.translate(px+s.dx*s.sp*e*SL.s,py+(s.dy*s.sp*e+e*e*500)*SL.s);ctx.rotate(e*s.rot);ctx.scale(sc,sc);ctx.translate(-px,-py);
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);ctx.lineTo(pts[1][0],pts[1][1]);ctx.lineTo(pts[2][0],pts[2][1]);ctx.closePath();
+  ctx.save();ctx.clip();ctx.globalAlpha=al;ctx.drawImage(SB,x0*DPR,y0*DPR,(x1-x0)*DPR,(y1-y0)*DPR,x0,y0,x1-x0,y1-y0);ctx.restore();
+  if(tt>0){ctx.globalAlpha=al*.3;ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke()}
+  ctx.restore()}
+}
+
+/* ---------- main render ---------- */
+function renderSpace(p,t){
+ base();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ ctx.fillStyle='#000104';ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation='lighter';
+ const gA=1-sm((p-.835)/.05),sA=sm((p-.845)/.05);
+ const skyA=.2+.8*sm((p-.7)/.15);
+ if(gA>.003){
+  const cam=camGalaxy(p);
+  drawSky(cam,gA*skyA,t,true);
+  drawWeb(cam,gA,p,t);
+  drawGalaxy(G1,p*4+t*.015,cam,gA,HALO_WARM,.55);
+  drawAGN(cam,gA,t,p);
+  const thMW=TH_MW_END*sm(p/.74);
+  drawGalaxy(MW,thMW,cam,gA,HALO_BLUE,.5);
+  const dSun=Math.hypot(cam.p[0]-SUN[0],cam.p[1]-SUN[1],cam.p[2]-SUN[2]);
+  const la=sm((260-dSun)/200);if(la>.01)drawLocalStars(cam,gA*la);
+ }
+ if(sA>.003){
+  const cam=camSolar(p);
+  const cx0=CX;if(W>900)CX=lerp(W*.6,W*.76,sm((p-.86)/.1));
+  drawSky(cam,sA*skyA,t,true);
+  drawSolar(cam,sA,p,t);
+  CX=cx0;
+ }
+ base();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+}
+function renderAll(q,p,t){
+ base();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ if(q>=.72){
+  const F0=F;if(q<1)F=F0*lerp(1.7,1,sm((q-.78)/.22));
+  renderSpace(p,t);F=F0;
+  if(q<.78){ctx.globalAlpha=1-sm((q-.72)/.06);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+ }
+ if(q<.97){drawIntro(q);compositeIntro(q,t)}
+}
+
+/* ---------- text + HUD ---------- */
+const panels=[...document.querySelectorAll('.panel')].map(el=>({el,a:+el.dataset.a,b:+el.dataset.b,first:el.classList.contains('first'),last:el.classList.contains('last'),lines:[...el.querySelectorAll('.ln')],op:''}));
+const CH=[[0,'Вступ'],[.085,'Зміст'],[.165,'Світ галактик'],[.295,'Активні ядра галактик'],[.50,'Спостережні основи космології'],[.68,'Наша Галактика'],[.865,'Сонячна система і Земля'],[.945,'Висновок']];
+const hudn=document.getElementById('hudn'),hudt=document.getElementById('hudt'),rail=document.getElementById('rail'),hint=document.getElementById('hint');
+const hudEl=document.querySelector('.hud'),railEl=document.querySelector('.rail'),noteEl=document.querySelector('.note');
+let lastCh=-1;
+function updateText(p,q){
+ const vis=sm((q-.9)/.1);
+ for(const pn of panels){
+  const u=(p-pn.a)/(pn.b-pn.a);let op;
+  if(pn.first)op=(1-sm((p-(pn.b-.02))/.02))*vis;
+  else{const inn=sm(u/.06),out=pn.last?1:1-sm((u-.93)/.07);op=(u<0||u>1.0001)?0:inn*out}
+  const key=Math.round(op*200)+':'+Math.round(clamp(u,-.1,1.1)*200);
+  if(key===pn.op)continue;pn.op=key;
+  pn.el.style.opacity=op;pn.el.style.visibility=op>.01?'visible':'hidden';
+  pn.el.style.transform='translateY('+((1-op)*14).toFixed(1)+'px)';
+  const n=pn.lines.length;
+  pn.lines.forEach((ln,i)=>{const lo=pn.first?1:sm((u-(.05+i*(.6/n)))/.08);ln.style.opacity=lo;ln.style.transform='translateY('+((1-lo)*10).toFixed(1)+'px)'});
+ }
+ let ci=0;for(let i=0;i<CH.length;i++)if(p>=CH[i][0]-.001)ci=i;
+ if(ci!==lastCh){lastCh=ci;hudn.textContent=String(ci+1).padStart(2,'0')+' / '+String(CH.length).padStart(2,'0');hudt.textContent=CH[ci][1]}
+ rail.style.height=(p*100).toFixed(2)+'%';
+ hudEl.style.opacity=vis;railEl.style.opacity=vis;noteEl.style.opacity=vis;
+}
+
+/* ---------- loop ---------- */
+function resize(){
+ DPR=Math.min(window.devicePixelRatio||1,1.25);W=innerWidth;H=innerHeight;
+ cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+ F=.85*Math.max(H,W*.62);
+ if(W>900){CX=W*.6;CY=H*.5}else{CX=W*.5;CY=H*.36}
+ layoutSlides();
+}
+let dirty=true;
+addEventListener('resize',()=>{resize();dirty=true});resize();
+const INTRO=250/1850;
+let cur=0,last=performance.now(),t=0,lastKey='';
+function maxScroll(){return Math.max(1,document.documentElement.scrollHeight-innerHeight)}
+cur=clamp(scrollY/maxScroll(),0,1);
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;if(!REDUCED)t+=dt;
+ const target=clamp(scrollY/maxScroll(),0,1);
+ cur=REDUCED?target:cur+(target-cur)*(1-Math.exp(-dt*5));
+ if(Math.abs(target-cur)<1e-5)cur=target;
+ const q=Math.min(1,cur/INTRO),p=clamp((cur-INTRO)/(1-INTRO),0,1);
+ const key=cur.toFixed(5);
+ if(q<.6&&key===lastKey&&!dirty){requestAnimationFrame(frame);return}
+ lastKey=key;dirty=false;
+ renderAll(q,p,t);updateText(p,q);
+ hint.style.opacity=cur<.006?1:0;
+ requestAnimationFrame(frame);
+}
+renderAll(Math.min(1,cur/INTRO),clamp((cur-INTRO)/(1-INTRO),0,1),0);updateText(clamp((cur-INTRO)/(1-INTRO),0,1),Math.min(1,cur/INTRO));
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
