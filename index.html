@@ -38,8 +38,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);over
 .panel .eyebrow{font:700 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--warm);margin:0 0 10px}
 .panel p,.panel li{font:400 15px/1.55 var(--body);color:var(--ink);margin:0}
 .panel ul,.panel ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
-.panel li{padding-left:18px;position:relative}
-.panel li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.panel li{padding-left:0;position:relative}
+.panel li::before{content:none;position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
 .panel.agn li::before{background:var(--warm);box-shadow:0 0 8px var(--warm)}
 .panel li b,.panel p b{color:var(--warm);font-weight:700}
 .panel ol{counter-reset:n}
@@ -55,7 +55,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);over
 .last .cols{display:flex;flex-direction:column;gap:16px}
 .last h3{font:700 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--warm);margin:0 0 8px}
 .last .src{font-size:13px;color:var(--dim);line-height:1.5}
-.last .src li{font-size:11.5px;line-height:1.3;color:var(--dim);padding-left:14px;margin-bottom:1px}
+.last .src li{font-size:11.5px;line-height:1.3;color:var(--dim);padding-left:0;margin-bottom:1px}
 .last .src li::before{width:4px;height:4px;top:.7em}
 .last .who{font:500 13px var(--body);color:var(--dim);margin-top:2px}
 @media (max-width:900px){
