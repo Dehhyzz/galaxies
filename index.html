@@ -650,7 +650,7 @@ function holeArt(g,x,y,r){g.fillStyle='#e8dcc0';g.fillRect(x-r*1.3,y-r,r*2.6,r*2
  g.fillStyle='#666';g.font='italic 18px '+TIMES;g.textAlign='center';g.fillText('Рис. 2 (чорна діра)',x,y+r+28);g.textAlign='left'}
 function pageNo(g,n){g.fillStyle='#888';g.font='20px Arial,sans-serif';g.textBaseline='middle';g.fillText(String(n),1230,690)}
 function bullets(g,list,x,y,lh,bp,col){g.font='40px '+TIMES;g.textBaseline='middle';
- list.forEach((str,i)=>{const p=bp[i];if(p<=0)return;const ox=-1000*(1-p);g.globalAlpha=p;g.fillStyle=col;g.fillRect(x+ox,y+i*lh-9,18,18);g.fillStyle='#111';g.fillText(str,x+36+ox,y+i*lh,820)});g.globalAlpha=1}
+ list.forEach((str,i)=>{const p=bp[i];if(p<=0)return;const ox=-1000*(1-p);g.globalAlpha=p;g.fillStyle='#111';g.fillText(str,x+16+ox,y+i*lh,840)});g.globalAlpha=1}
 function slide1(g){const gr=g.createLinearGradient(0,0,1280,720);gr.addColorStop(0,'#14338f');gr.addColorStop(.6,'#2f6fd0');gr.addColorStop(1,'#8cc4f2');g.fillStyle=gr;g.fillRect(0,0,1280,720);
  g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(0,640);g.bezierCurveTo(400,560,800,700,1280,590);g.lineTo(1280,720);g.lineTo(0,720);g.fill();
  planetArt(g,1040,520,90);star5(g,1130,140,36,'#ffe45c');star5(g,180,560,24,'#ffe45c');star5(g,980,210,18,'#fff');
